@@ -1,0 +1,459 @@
+{
+ "id": "L05tPr0pertyM4tch",
+ "active": false,
+ "connections": {
+  "New Claim": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Claim",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Claim": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Load Found Log",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Load Found Log": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Score Each Found Item",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Score Each Found Item": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Rank Matches",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Rank Matches": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Tier Top Match",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Tier Top Match": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Tier",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Draft Guest Message": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Message",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Message": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "No Match Note": {
+   "main": [
+    [
+     {
+      "index": 1,
+      "node": "Merge",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build Match Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build Match Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — Match Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Tier": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Draft Guest Message",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "Draft Guest Message",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "No Match Note",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "Draft Guest Message",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI Lost Property Matcher",
+ "nodes": [
+  {
+   "id": "463a1c82-ca94-4614-b52a-e61e8374118b",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI Lost Property Matcher (demo hotel - Riverside Hotel)\nA guest reports a lost item (JSON): guest, category, colour, location, lost_date, brand if known. Code scores EVERY item in the housekeeping found log out of 100 - category 40, colour 20, location 15, date within 2 days 15, brand 10. Unknown field scores 0, never guessed. Ranked best first; ties by earliest found date, then lowest ID. Tier: STRONG 80+, POSSIBLE 50-79, NO MATCH under 50. AI drafts ONLY the guest message for the top candidate when STRONG/POSSIBLE - AI never scores, ranks, or decides a match. Output: dated match report. A match never proves ownership - staff verify ID + a detail only the owner would know. No item released automatically, nobody messaged automatically.",
+    "height": 360,
+    "width": 460
+   }
+  },
+  {
+   "id": "c0f3e01c-3025-4058-bf30-53c41773c6a5",
+   "name": "New Claim",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    380
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "lostfound",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST the claim here (JSON): {guest: 'Ayesha', category: 'wallet', colour: 'black', location: 'Room 204', lost_date: '2026-12-06'}.",
+   "webhookId": "44008e7e-7d07-4847-b25d-53814138ee63"
+  },
+  {
+   "id": "e7709043-0fa5-481c-8888-8bb205992483",
+   "name": "Validate Claim",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\nconst guest = (body.guest || '').toString().trim();\nconst category = (body.category || '').toString().trim().toLowerCase();\nconst colour = (body.colour || '').toString().trim().toLowerCase();\nconst location = (body.location || '').toString().trim();\nconst lost_date = (body.lost_date || '').toString().trim();\nconst brand = body.brand ? String(body.brand).trim() : null;\nif (!guest) throw new Error('Invalid claim: guest is required');\nif (!category) throw new Error('Invalid claim: category is required');\nif (!colour) throw new Error('Invalid claim: colour is required');\nif (!location) throw new Error('Invalid claim: location is required');\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(lost_date)) throw new Error('Invalid claim: lost_date must be YYYY-MM-DD');\nreturn [{json: {guest, category, colour, location, lost_date, brand, hotel: 'Riverside Hotel', report_date: '2026-12-08'}}];\n"
+   }
+  },
+  {
+   "id": "f78d2090-ad2a-4add-baf5-2c0a0c0f11a8",
+   "name": "Load Found Log",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const found_log = [\n  {id: 'F1', item: 'Black leather wallet', category: 'wallet', colour: 'black', location: 'Room 204', found_date: '2026-12-06', brand: null},\n  {id: 'F2', item: 'Silver iPhone charger (USB-C)', category: 'charger', colour: 'silver', location: 'Lobby', found_date: '2026-12-05', brand: 'Apple'},\n  {id: 'F3', item: 'Blue denim jacket', category: 'jacket', colour: 'blue', location: 'Room 118', found_date: '2026-12-04', brand: \"Levi's\"},\n  {id: 'F4', item: 'Gold wedding ring', category: 'ring', colour: 'gold', location: 'Room 204', found_date: '2026-12-06', brand: null},\n  {id: 'F5', item: 'Black umbrella', category: 'umbrella', colour: 'black', location: 'Restaurant', found_date: '2026-12-03', brand: null},\n  {id: 'F6', item: 'White Samsung charger', category: 'charger', colour: 'white', location: 'Room 204', found_date: '2026-12-06', brand: 'Samsung'}\n];\nreturn [{json: Object.assign({}, $json, {found_log})}];\n"
+   }
+  },
+  {
+   "id": "39e3f74c-448e-4ead-b07c-246dabbe99c0",
+   "name": "Score Each Found Item",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction daysBetween(a, b) {\n  const pa = a.split('-').map(Number), pb = b.split('-').map(Number);\n  const da = Date.UTC(pa[0], pa[1] - 1, pa[2]), db = Date.UTC(pb[0], pb[1] - 1, pb[2]);\n  return Math.abs(Math.round((da - db) / 86400000));\n}\nconst scored = d.found_log.map(f => {\n  let score = 0;\n  const parts = {};\n  if (f.category.toLowerCase() === d.category) { score += 40; parts.category = 40; } else parts.category = 0;\n  if (f.colour.toLowerCase() === d.colour) { score += 20; parts.colour = 20; } else parts.colour = 0;\n  if (f.location.toLowerCase() === d.location.toLowerCase()) { score += 15; parts.location = 15; } else parts.location = 0;\n  if (daysBetween(f.found_date, d.lost_date) <= 2) { score += 15; parts.date = 15; } else parts.date = 0;\n  if (d.brand && f.brand && f.brand.toLowerCase() === d.brand.toLowerCase()) { score += 10; parts.brand = 10; } else parts.brand = 0;\n  return Object.assign({}, f, {score, parts});\n});\nreturn [{json: Object.assign({}, d, {scored})}];\n"
+   }
+  },
+  {
+   "id": "1d5d1bd8-87bb-4e30-a2c7-fb28f12f3eb0",
+   "name": "Rank Matches",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    960,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nconst ranked = [...d.scored].sort((a, b) =>\n  b.score - a.score ||\n  (a.found_date < b.found_date ? -1 : a.found_date > b.found_date ? 1 : 0) ||\n  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\nreturn [{json: Object.assign({}, d, {ranked})}];\n"
+   }
+  },
+  {
+   "id": "d71250a9-ed54-4344-8cea-01ad6ae1248e",
+   "name": "Tier Top Match",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nconst top = d.ranked[0];\nconst tier = top.score >= 80 ? 'STRONG' : top.score >= 50 ? 'POSSIBLE' : 'NO_MATCH';\nreturn [{json: Object.assign({}, d, {top_match: top, tier})}];\n"
+   }
+  },
+  {
+   "id": "06283c05-dacc-4dc9-ac9e-52e05e3828f3",
+   "name": "Route by Tier",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1440,
+    380
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "6b9ac176-6da4-4879-9fa1-365c24243f51",
+          "leftValue": "={{ $json.tier }}",
+          "rightValue": "STRONG",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "STRONG"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e569e4aa-cf3c-447e-95ed-d154a29e4d3a",
+          "leftValue": "={{ $json.tier }}",
+          "rightValue": "POSSIBLE",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "POSSIBLE"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "NO MATCH"
+    }
+   }
+  },
+  {
+   "id": "505d229e-f48a-4d9b-a4a0-d3b117473d36",
+   "name": "Draft Guest Message",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1680,
+    180
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You are the front-desk lead at Riverside Hotel. A guest reported a lost item and deterministic code matched it against the housekeeping found log - you did NOT decide the match, the code did. Your only job is to write the short message the staff will send to the guest. Nobody is messaged automatically; staff send it.</context>' + '<task>Write the guest message, plain text only, no JSON, no markdown.</task>' + '<input>Guest: ' + $json.guest + '. Lost: ' + $json.category + ', ' + $json.colour + ', ' + $json.location + ', ' + $json.lost_date + '. Top match: ' + $json.top_match.item + ' (' + $json.top_match.location + ', found ' + $json.top_match.found_date + '), score ' + $json.top_match.score + '/100, tier ' + $json.tier + '.</input>' + '<rules>Be warm and plain. Name the item and where and when it was found. Say the guest should bring photo ID and be ready to describe a detail only the owner would know, and the front desk will check it before handing anything over. Never claim the item is definitely theirs. Keep it under 80 words.</rules>' }}",
+    "options": {
+     "systemMessage": "You are the front-desk lead at a small hotel. Return ONLY the guest message text - no JSON, no markdown, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "ea20a481-4bf6-4117-8779-ccebb5e843f9",
+   "name": "Parse Message",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1920,
+    180
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<text>'} - recover the text, with a deterministic fallback.\nconst base = $('Tier Top Match').first().json;\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet guest_message = textOf($('Draft Guest Message').first().json.output);\nif (!guest_message) {\n  guest_message = 'Hi ' + base.guest + ' - we may have found your ' + base.top_match.item + ' (' + base.top_match.location + ', found ' + base.top_match.found_date + '). Please bring photo ID and be ready to describe a detail only the owner would know, and our front desk will check it with you.';\n}\nreturn {json: Object.assign({}, base, {guest_message})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "d097575e-2fe0-4c4c-a8d1-582605d787fa",
+   "name": "No Match Note",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1680,
+    540
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn {json: Object.assign({}, d, {guest_message: null, note: 'No matching item in the found log yet - the claim stays on file and housekeeping will check every new find against it.'})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "1afef678-1c84-4162-be67-1e52cf5d7915",
+   "name": "Merge",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    2160,
+    380
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   }
+  },
+  {
+   "id": "3ca15cdb-6e2f-4ffd-8217-9bc9ea338000",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1680,
+    0
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 2000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  },
+  {
+   "id": "23144659-7630-48aa-ab40-1cdaaa617fdf",
+   "name": "Build Match Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2400,
+    380
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  report_date: d.report_date,\n  hotel: d.hotel,\n  guest: d.guest,\n  claim: {category: d.category, colour: d.colour, location: d.location, lost_date: d.lost_date, brand: d.brand},\n  tier: d.tier,\n  top_match: {id: d.top_match.id, item: d.top_match.item, score: d.top_match.score, breakdown: d.top_match.parts, found_date: d.top_match.found_date, location: d.top_match.location},\n  ranked: d.ranked.map(r => ({id: r.id, item: r.item, score: r.score})),\n  guest_message: d.guest_message,\n  note: 'Deterministic Code scores every found item (category 40, colour 20, location 15, date within 2 days 15, brand 10); AI only drafts the guest message for STRONG/POSSIBLE matches. A match never proves ownership - staff verify the guest ID and a detail only the owner would know before handing anything over. No item is released automatically, nobody is messaged automatically.'\n}}];\n"
+   }
+  },
+  {
+   "id": "aed0fa76-1e79-429e-a061-083390f34055",
+   "name": "Respond — Match Report",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2640,
+    380
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "found_log": [
+    {"id": "F1", "item": "Black leather wallet", "category": "wallet", "colour": "black", "location": "Room 204", "found_date": "2026-12-06", "brand": null},
+    {"id": "F2", "item": "Silver iPhone charger (USB-C)", "category": "charger", "colour": "silver", "location": "Lobby", "found_date": "2026-12-05", "brand": "Apple"},
+    {"id": "F3", "item": "Blue denim jacket", "category": "jacket", "colour": "blue", "location": "Room 118", "found_date": "2026-12-04", "brand": "Levi's"},
+    {"id": "F4", "item": "Gold wedding ring", "category": "ring", "colour": "gold", "location": "Room 204", "found_date": "2026-12-06", "brand": null},
+    {"id": "F5", "item": "Black umbrella", "category": "umbrella", "colour": "black", "location": "Restaurant", "found_date": "2026-12-03", "brand": null},
+    {"id": "F6", "item": "White Samsung charger", "category": "charger", "colour": "white", "location": "Room 204", "found_date": "2026-12-06", "brand": "Samsung"}
+  ],
+  "scoring": {"category_exact": 40, "colour": 20, "location": 15, "date_within_2_days": 15, "brand": 10},
+  "tiers": {"STRONG": ">=80", "POSSIBLE": "50-79", "NO_MATCH": "<50"},
+  "tests": [
+    {"id": "A", "guest": "Ayesha", "claim": {"category": "wallet", "colour": "black", "location": "Room 204", "lost_date": "2026-12-06", "brand": null}, "expected_top": {"id": "F1", "score": 90, "tier": "STRONG"}},
+    {"id": "B", "guest": "Bilal", "claim": {"category": "charger", "colour": "silver", "location": "Lobby", "lost_date": "2026-12-05", "brand": "Apple"}, "expected_top": {"id": "F2", "score": 100, "tier": "STRONG"}},
+    {"id": "C", "guest": "Sara", "claim": {"category": "jacket", "colour": "blue", "location": "Room 118", "lost_date": "2026-12-03", "brand": null}, "expected_top": {"id": "F3", "score": 90, "tier": "STRONG"}},
+    {"id": "D", "guest": "Omar", "claim": {"category": "ring", "colour": "gold", "location": "Room 204", "lost_date": "2026-12-09", "brand": null}, "expected_top": {"id": "F4", "score": 75, "tier": "POSSIBLE"}},
+    {"id": "E", "guest": "Hina", "claim": {"category": "scarf", "colour": "green", "location": "Pool", "lost_date": "2026-12-06", "brand": null}, "expected_top": {"id": null, "score": 15, "tier": "NO_MATCH"}}
+  ]
+}

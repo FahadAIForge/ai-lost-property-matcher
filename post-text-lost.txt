@@ -1,0 +1,32 @@
+She left her wedding ring in Room 204.
+
+The lost-and-found drawer had 40 rings — and no idea which one was hers.
+
+More than half of travellers (54%) have left something behind in a hotel room — and over a third have gone back to retrieve it (G6 Hospitality / Kelton Global survey, 2015). The most-left-behind items: clothing (42%), toiletries (42%), electronic devices and chargers (40%), and jewellery including watches (15%).
+
+But "we found a ring" is not the same as "we found YOUR ring."
+
+I built the AI Lost Property Matcher to match a guest's lost-item claim against the housekeeping found log — before anyone digs through a cupboard of chargers and jackets.
+
+How it works:
+
+A hotel posts the guest's claim — guest, item category, colour, where and when it was lost, brand if known. Code scores every item in the found log out of 100 — category 40, colour 20, location 15, date within 2 days 15, brand 10. Unknown fields score zero — never guessed, never assumed. The matches are ranked best first (ties by earliest found date, then lowest ID) and the top one is tiered: STRONG at 80+, POSSIBLE at 50–79, NO MATCH under 50. For a STRONG or POSSIBLE match, AI drafts the message the front desk sends the guest. The front desk gets a dated match report — ranked scores, tier, and the draft message.
+
+Why it matters:
+
+- The match is deterministic code, never AI judgement. AI never scores, never ranks, never decides a match — it only drafts the guest message.
+- A match never proves ownership. Staff verify photo ID and a detail only the owner would know before anything is handed over. No item is released automatically, nobody is messaged automatically — staff decide.
+
+Live-tested today on Riverside Hotel's demo found log (Tue 8 Dec):
+
+- Ayesha lost a black wallet in Room 204 on 6 Dec: top match the black leather wallet found in Room 204 on 6 Dec — 90, STRONG.
+- Bilal lost a silver Apple charger in the Lobby on 5 Dec: top match the silver iPhone charger (USB-C) found in the Lobby on 5 Dec — 100, STRONG.
+- Sara lost a blue jacket in Room 118 on 3 Dec: top match the blue denim jacket found in Room 118 on 4 Dec — 90, STRONG.
+- Omar lost a gold ring in Room 204 on 9 Dec: top match the gold wedding ring found in Room 204 on 6 Dec — 75, POSSIBLE (found three days before the reported loss date, so no date points).
+- Hina lost a green scarf by the Pool on 6 Dec: no scarf in the log — best score 15, NO MATCH. No message drafted; the claim stays on file and housekeeping checks every new find against it.
+
+No more "check the drawer and hope". The right item, the right guest, the first time.
+
+Want this matching lost items at your hotel?
+
+DM me "LOST" and I'll walk you through it.
